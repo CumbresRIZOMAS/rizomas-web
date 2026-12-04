@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../shared/auth/context'
 import { missingEnv } from '../../shared/config/env'
-import { localPhoneInput } from '../../shared/auth/phone'
+import { localPhoneInput, normalizePhone } from '../../shared/auth/phone'
 import { Icon } from '../../shared/ui'
 
 export function LoginPage() {
@@ -16,6 +16,21 @@ export function LoginPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    const dato = identifier.trim()
+    const pareceCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dato)
+    let pareceCelular = false
+    if (/^[\d\s()+-]+$/.test(dato)) {
+      try {
+        normalizePhone(dato)
+        pareceCelular = true
+      } catch {
+        // Se muestra el mismo mensaje para cualquier dato que no sea correo ni celular válido.
+      }
+    }
+    if (!pareceCorreo && !pareceCelular) {
+      setError('Escribe un correo electrónico válido o un celular válido (10 dígitos para Colombia).')
+      return
+    }
     setEnviando(true)
     setError(null)
     try {
