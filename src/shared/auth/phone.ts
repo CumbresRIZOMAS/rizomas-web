@@ -16,7 +16,9 @@ export function localPhoneDisplay(value: string | null | undefined): string {
 
 /** Acepta entrada pegada como +57…, 57… o los 10 dígitos locales. */
 export function localPhoneInput(value: string): string {
-  if (value.includes('@')) return value
+  // Mientras se escribe un correo, conserva las letras antes de que aparezca @.
+  // Las entradas numéricas siguen normalizándose como celulares.
+  if (/[a-z]/i.test(value)) return value
   const digits = value.replace(/\D/g, '')
   if (/^57\d{10}$/.test(digits)) return digits.slice(2)
   if (/^\+[1-9]\d{7,14}$/.test(value.trim())) return value.trim()
